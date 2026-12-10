@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # 🏢 MySociety
 
 A comprehensive, full-stack web application for managing residential societies, built with Django. This system streamlines financial operations, resident management, duty assignments, and community communication.
