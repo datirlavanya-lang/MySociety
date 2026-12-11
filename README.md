@@ -218,9 +218,9 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 ## 👨‍💻 Author
 
 **Lavanya Datir**
-- Portfolio: [Coming Soon]
-- LinkedIn: [https://www.linkedin.com/in/lavanya-datir-371742353]
-- GitHub: [https://github.com/datirlavanya-lang]
+- Portfolio: Coming Soon
+- LinkedIn: https://www.linkedin.com/in/lavanya-datir-371742353
+- GitHub: https://github.com/datirlavanya-lang
 
 ## 🎓 Learning Outcomes
 
