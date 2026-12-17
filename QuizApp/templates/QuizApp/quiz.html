@@ -1,12 +1,17 @@
-<h2>Result</h2>
-
-<p>Your answer: {{ selected }}</p>
-
-{% if correct %}
-    <h3 style="color:green;">Correct ✅</h3>
-{% else %}
-    <h3 style="color:red;">Wrong ❌</h3>
-    <p>Correct answer: {{ answer }}</p>
-{% endif %}
-
-<a href="">Try Again</a>
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>QuizHub | React Quiz</title>
+    <link rel="stylesheet" href="{% static 'QuizApp/frontend/main.css' %}" />
+  </head>
+  <body>
+    <div id="quiz-root"></div>
+    <script
+      type="module"
+      src="{% static 'QuizApp/frontend/main.js' %}"
+    ></script>
+  </body>
+</html>

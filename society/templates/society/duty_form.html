@@ -1,6 +1,6 @@
 {% extends 'society/base.html' %}
 
-{% block title %}Duty Turn - Society Management{% endblock %}
+{% block title %}Duty Turn - MySociety{% endblock %}
 
 {% block content %}
 <h2 class="mb-4">📅 {% if form.instance.pk %}Edit{% else %}Assign{% endif %} Duty</h2>
@@ -26,6 +26,13 @@
                                 <div class="text-danger small mt-2">{{ field.errors }}</div>
                             {% else %}
                                 {{ field }}
+                            {% endif %}
+                            {% if field.name == 'assigned_to_name' %}
+                                <datalist id="duty-assignee-options">
+                                    {% for person in form.assignee_options %}
+                                        <option value="{{ person.get_full_name|default:person.username }}">
+                                    {% endfor %}
+                                </datalist>
                             {% endif %}
                         </div>
                     {% endfor %}

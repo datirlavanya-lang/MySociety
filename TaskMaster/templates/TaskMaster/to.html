@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskMaster</title>
+    <style>
+        :root {
+            --bg:#0f172a; --surface:#1e293b; --surface-2:#334155;
+            --text:#f1f5f9; --muted:#94a3b8; --accent:#14b8a6; --accent-hover:#0d9488;
+            --border:#334155; --danger:#f87171; --warning:#fbbf24; --success:#34d399;
+        }
+        * { box-sizing: border-box; margin:0; padding:0; }
+        body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); min-height:100vh; line-height:1.5; }
+        .container { max-width: 620px; margin: 0 auto; padding: 3rem 1.25rem; }
+        header { margin-bottom: 2rem; }
+        header h1 { font-size: 2rem; font-weight: 700; letter-spacing:-0.02em; }
+        header p { color: var(--muted); margin-top: .35rem; }
+
+        .add-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:1.25rem; margin-bottom:1.75rem; display:flex; flex-direction:column; gap:.75rem; }
+        .add-card input[type=text], .add-card textarea, .add-card input[type=date], .add-card select {
+            width:100%; padding:.7rem .9rem; background:var(--bg); color:var(--text);
+            border:1px solid var(--border); border-radius:10px; font:inherit; outline:none;
+            color-scheme: dark;
+        }
+        .add-card input:focus, .add-card textarea:focus, .add-card select:focus { border-color:var(--accent); }
+        .add-card textarea { resize: vertical; min-height:2.5rem; }
+        .btn { font:inherit; font-weight:600; cursor:pointer; border:none; border-radius:10px; padding:.65rem 1.1rem; transition: background .15s; }
+        .btn-primary { background:var(--accent); color:#042f2e; }
+        .btn-primary:hover { background:var(--accent-hover); }
+
+        .controls { display:flex; flex-wrap:wrap; gap:.75rem; margin-bottom:1.5rem; align-items:center; }
+        .search-box { flex:1; min-width:200px; display:flex; gap:.5rem; }
+        .search-box input { flex:1; padding:.65rem .9rem; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:10px; font:inherit; outline:none; color-scheme: dark; }
+        .search-box input:focus { border-color:var(--accent); }
+        .search-btn { padding:.65rem .9rem; background:var(--surface); border:1px solid var(--border); border-radius:10px; color:var(--text); cursor:pointer; font:inherit; }
+        .search-btn:hover { background:var(--surface-2); }
+        .filter-group { display:flex; gap:.5rem; }
+        .filter-btn { padding:.5rem .85rem; background:var(--surface); border:1px solid var(--border); border-radius:8px; color:var(--muted); cursor:pointer; font:inherit; font-size:.85rem; transition:all .15s; }
+        .filter-btn:hover { background:var(--surface-2); color:var(--text); }
+        .filter-btn.active { background:var(--accent); color:#042f2e; border-color:var(--accent); }
+        .sort-select { padding:.5rem .85rem; background:var(--surface); border:1px solid var(--border); border-radius:8px; color:var(--text); cursor:pointer; font:inherit; font-size:.85rem; color-scheme: dark; }
+
+        .progress { display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem; }
+        .progress-bar { flex:1; height:8px; background:var(--surface); border-radius:4px; overflow:hidden; }
+        .progress-fill { height:100%; background:var(--accent); transition:width .3s; }
+        .progress-text { color:var(--muted); font-size:.85rem; }
+        .progress-text b { color:var(--text); }
+
+        ul { list-style:none; display:flex; flex-direction:column; gap:.6rem; }
+        .task { display:flex; align-items:flex-start; gap:.85rem; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1rem 1.1rem; transition: border-color .15s, transform .1s; }
+        .task:hover { border-color:var(--surface-2); }
+        .task.overdue { border-color:var(--danger); }
+        .toggle-form { display:flex; }
+        .circle { width:22px; height:22px; border-radius:50%; border:2px solid var(--muted); background:transparent; cursor:pointer; display:flex; align-items:center; justify-content:center; color:#042f2e; font-size:.8rem; padding:0; margin-top:2px; transition: all .15s; }
+        .task.done .circle { background:var(--accent); border-color:var(--accent); }
+        .body { flex:1; min-width:0; }
+        .body .title { font-weight:600; word-break:break-word; }
+        .task.done .title { text-decoration: line-through; color:var(--muted); }
+        .body .note { color:var(--muted); font-size:.85rem; margin-top:.15rem; word-break:break-word; }
+        .meta { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.4rem; font-size:.75rem; color:var(--muted); }
+        .due-date { display:flex; align-items:center; gap:.3rem; }
+        .due-date.overdue { color:var(--danger); font-weight:600; }
+        .priority-tag { padding:.2rem .5rem; border-radius:6px; font-weight:600; font-size:.7rem; text-transform:uppercase; }
+        .priority-tag.high { background:rgba(248, 113, 113, 0.2); color:var(--danger); }
+        .priority-tag.medium { background:rgba(251, 191, 36, 0.2); color:var(--warning); }
+        .priority-tag.low { background:rgba(52, 211, 153, 0.2); color:var(--success); }
+        .actions { display:flex; gap:.4rem; align-items:center; flex-shrink:0; }
+        .link { text-decoration:none; color:var(--muted); font-size:.85rem; padding:.3rem .55rem; border-radius:8px; background:transparent; border:none; cursor:pointer; font:inherit; }
+        .link:hover { background:var(--surface-2); color:var(--text); }
+        .link.danger:hover { color:var(--danger); }
+
+        .empty { text-align:center; padding:3rem 1rem; color:var(--muted); background:var(--surface); border:1px dashed var(--border); border-radius:14px; }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <header>
+            <h1>TaskMaster</h1>
+            <p>Stay organized, one task at a time.</p>
+        </header>
+
+        <form class="add-card" method="post" action="{% url 'task_list' %}">
+            {% csrf_token %}
+            {{ form.title }}
+            {{ form.note }}
+            <div style="display:flex; gap:.75rem;">
+                {{ form.due_date }}
+                {{ form.priority }}
+            </div>
+            <button type="submit" class="btn btn-primary">Add task</button>
+        </form>
+
+        <form class="controls" method="get">
+            <div class="search-box">
+                <input type="text" name="search" placeholder="Search tasks..." value="{{ search_query }}">
+                <button type="submit" class="search-btn">🔍</button>
+            </div>
+            <div class="filter-group">
+                <button type="submit" name="filter" value="all" class="filter-btn {% if filter_status == 'all' %}active{% endif %}">All</button>
+                <button type="submit" name="filter" value="active" class="filter-btn {% if filter_status == 'active' %}active{% endif %}">Active</button>
+                <button type="submit" name="filter" value="completed" class="filter-btn {% if filter_status == 'completed' %}active{% endif %}">Completed</button>
+            </div>
+            <select name="sort" class="sort-select" onchange="this.form.submit()">
+                <option value="created" {% if sort_by == 'created' %}selected{% endif %}>Sort by: Created</option>
+                <option value="priority" {% if sort_by == 'priority' %}selected{% endif %}>Sort by: Priority</option>
+                <option value="due_date" {% if sort_by == 'due_date' %}selected{% endif %}>Sort by: Due Date</option>
+            </select>
+        </form>
+
+        <div class="progress">
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: {% if total_tasks > 0 %}{{ completed_tasks|floatformat:0|add:0 }}{% else %}0{% endif %}%"></div>
+            </div>
+            <div class="progress-text"><b>{{ completed_tasks }}</b> of <b>{{ total_tasks }}</b> done</div>
+        </div>
+
+        <ul>
+            {% for task in tasks %}
+                <li class="task {% if task.completed %}done{% endif %} {% if task.due_date and task.due_date < today|date:'Y-m-d' and not task.completed %}overdue{% endif %}">
+                    <form class="toggle-form" method="post" action="{% url 'task_toggle' task.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="circle" title="Toggle complete">
+                            {% if task.completed %}&#10003;{% endif %}
+                        </button>
+                    </form>
+                    <div class="body">
+                        <div class="title">{{ task.title }}</div>
+                        {% if task.note %}<div class="note">{{ task.note }}</div>{% endif %}
+                        <div class="meta">
+                            {% if task.due_date %}
+                                <div class="due-date {% if task.due_date < today|date:'Y-m-d' and not task.completed %}overdue{% endif %}">
+                                    📅 {{ task.due_date|date:'M d, Y' }}
+                                </div>
+                            {% endif %}
+                            <span class="priority-tag {{ task.priority }}">{{ task.priority }}</span>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <a class="link" href="{% url 'task_edit' task.pk %}">Edit</a>
+                        <form method="post" action="{% url 'task_delete' task.pk %}" onsubmit="return confirm('Delete this task?');">
+                            {% csrf_token %}
+                            <button type="submit" class="link danger">Delete</button>
+                        </form>
+                    </div>
+                </li>
+            {% empty %}
+                <li class="empty">No tasks found matching your criteria.</li>
+            {% endfor %}
+        </ul>
+    </main>
+</body>
+</html>

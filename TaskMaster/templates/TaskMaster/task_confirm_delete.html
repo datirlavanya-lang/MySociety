@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+<head><title>TaskMaster - Delete</title></head>
+<body>
+  <h1>TaskMaster - Delete</h1>
+  <p>Are you sure you want to delete ""{{ task.title }}""?</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">Yes, delete</button>
+    <a href="{% url 'task_list' %}">Cancel</a>
+  </form>
+</body>
+</html>

@@ -47,9 +47,9 @@ class PaymentAdmin(admin.ModelAdmin):
 
 @admin.register(DutyTurn)
 class DutyTurnAdmin(admin.ModelAdmin):
-    list_display = ['unit', 'duty_type', 'start_date', 'end_date', 'assigned_to', 'completed']
+    list_display = ['unit', 'duty_type', 'start_date', 'end_date', 'assignee_display_name', 'completed']
     list_filter = ['duty_type', 'start_date', 'completed']
-    search_fields = ['unit__unit_number', 'assigned_to__first_name']
+    search_fields = ['unit__unit_number', 'assigned_to_name', 'assigned_to__first_name']
     raw_id_fields = ['assigned_to', 'unit']
 
 

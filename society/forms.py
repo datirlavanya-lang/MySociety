@@ -1,15 +1,30 @@
 from django import forms
 from .models import Payment, MaintenanceCharge, ExtraCharge, DutyTurn, Unit
 from django.contrib.auth.models import User
+from django.db.models import CharField, Q, Value
+from django.db.models.functions import Concat, Trim
 
 
 class PaymentForm(forms.ModelForm):
     unit = forms.ModelChoiceField(queryset=Unit.objects.all(), 
                                    widget=forms.Select(attrs={'class': 'form-control'}))
+    maintenance = forms.ModelChoiceField(queryset=MaintenanceCharge.objects.none(), 
+                                          required=False,
+                                          widget=forms.Select(attrs={'class': 'form-control'}))
+    extra_charge = forms.ModelChoiceField(queryset=ExtraCharge.objects.none(), 
+                                           required=False,
+                                           widget=forms.Select(attrs={'class': 'form-control'}))
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if 'maintenance' in self.fields:
+            self.fields['maintenance'].label_from_instance = lambda obj: f"{obj.unit.unit_number} - {obj.month.strftime('%B %Y')} - ₹{obj.amount}"
+        if 'extra_charge' in self.fields:
+            self.fields['extra_charge'].label_from_instance = lambda obj: f"{obj.unit.unit_number} - {obj.description} - ₹{obj.amount}"
     
     class Meta:
         model = Payment
-        fields = ['unit', 'amount', 'payment_method', 'transaction_id', 'payment_date']
+        fields = ['unit', 'maintenance', 'extra_charge', 'amount', 'payment_method', 'transaction_id', 'payment_date']
         widgets = {
             'amount': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
             'payment_method': forms.Select(attrs={'class': 'form-control'}),
@@ -47,12 +62,47 @@ class MaintenanceChargeForm(forms.ModelForm):
 
 
 class DutyTurnForm(forms.ModelForm):
-    assigned_to = forms.ModelChoiceField(queryset=User.objects.all(), 
-                                        widget=forms.Select(attrs={'class': 'form-control'}))
+    assigned_to_name = forms.CharField(
+        label='Assigned To',
+        max_length=150,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'list': 'duty-assignee-options',
+            'placeholder': 'Type or select a person name',
+        }),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.assignee_options = User.objects.order_by('first_name', 'last_name', 'username')
+        if self.instance.pk and not self.initial.get('assigned_to_name'):
+            self.initial['assigned_to_name'] = self.instance.assignee_display_name
+
+    def save(self, commit=True):
+        duty = super().save(commit=False)
+        assignee_name = self.cleaned_data['assigned_to_name'].strip()
+        duty.assigned_to_name = assignee_name
+        duty.assigned_to = (
+            User.objects.annotate(
+                full_name=Trim(Concat(
+                    'first_name',
+                    Value(' '),
+                    'last_name',
+                    output_field=CharField(),
+                ))
+            )
+            .filter(Q(full_name__iexact=assignee_name) | Q(username__iexact=assignee_name))
+            .order_by('pk')
+            .first()
+        )
+        if commit:
+            duty.save()
+            self.save_m2m()
+        return duty
     
     class Meta:
         model = DutyTurn
-        fields = ['unit', 'duty_type', 'start_date', 'end_date', 'assigned_to', 'notes']
+        fields = ['unit', 'duty_type', 'start_date', 'end_date', 'assigned_to_name', 'notes']
         widgets = {
             'unit': forms.Select(attrs={'class': 'form-control'}),
             'duty_type': forms.Select(attrs={'class': 'form-control'}),

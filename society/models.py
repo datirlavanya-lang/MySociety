@@ -120,6 +120,7 @@ class DutyTurn(models.Model):
     start_date = models.DateField()
     end_date = models.DateField()
     assigned_to = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+    assigned_to_name = models.CharField(max_length=150, blank=True, default='')
     notes = models.TextField(blank=True)
     completed = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -135,6 +136,14 @@ class DutyTurn(models.Model):
     
     def is_upcoming(self):
         return self.start_date > date.today()
+
+    @property
+    def assignee_display_name(self):
+        if self.assigned_to_name:
+            return self.assigned_to_name
+        if self.assigned_to:
+            return self.assigned_to.get_full_name() or self.assigned_to.username
+        return ''
 
 
 class ActivityLog(models.Model):

@@ -1,6 +1,6 @@
 {% extends 'society/base.html' %}
 
-{% block title %}My Duties - Society Management{% endblock %}
+{% block title %}My Duties - MySociety{% endblock %}
 
 {% block content %}
 <h2 class="mb-4">📅 My Duty Turns</h2>
@@ -17,7 +17,7 @@
                         <h5 class="card-title">{{ duty.get_duty_type_display }}</h5>
                         <p><strong>Unit:</strong> {{ duty.unit.unit_number }}</p>
                         <p><strong>Period:</strong> {{ duty.start_date }} to {{ duty.end_date }}</p>
-                        <p><strong>Assigned To:</strong> {{ duty.assigned_to.first_name }} {{ duty.assigned_to.last_name }}</p>
+                        <p><strong>Assigned To:</strong> {{ duty.assignee_display_name }}</p>
                         {% if duty.notes %}
                             <p><strong>Notes:</strong> {{ duty.notes }}</p>
                         {% endif %}

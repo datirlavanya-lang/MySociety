@@ -1,6 +1,6 @@
 {% extends 'society/base.html' %}
 
-{% block title %}Duty Assignments - Society Management{% endblock %}
+{% block title %}Duty Assignments - MySociety{% endblock %}
 
 {% block content %}
 <h2 class="mb-4">📅 All Duty Assignments</h2>
@@ -29,7 +29,7 @@
                         <tr>
                             <td><strong>{{ duty.unit.unit_number }}</strong></td>
                             <td>{{ duty.get_duty_type_display }}</td>
-                            <td>{{ duty.assigned_to.first_name }} {{ duty.assigned_to.last_name }}</td>
+                            <td>{{ duty.assignee_display_name }}</td>
                             <td>{{ duty.start_date }}</td>
                             <td>{{ duty.end_date }}</td>
                             <td>

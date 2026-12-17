@@ -3,7 +3,7 @@ from django.views.generic import ListView, DetailView, CreateView, UpdateView, D
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.decorators import login_required
 from django.urls import reverse_lazy
-from django.db.models import Sum, Q
+from django.db.models import Count, Sum, Q
 from django.contrib import messages
 from datetime import date
 from .models import Unit, MaintenanceCharge, ExtraCharge, Payment, DutyTurn
@@ -204,6 +204,24 @@ class AdminDashboardView(IsAdminMixin, ListView):
             context['total_collected'] = 0
             context['overdue_units'] = []
             context['recent_payments'] = []
+
+        payment_methods = dict(
+            Payment.objects.values('payment_method')
+            .annotate(payment_count=Count('id'))
+            .values_list('payment_method', 'payment_count')
+        )
+        context['payment_method_chart'] = {
+            'labels': [label for _, label in Payment.METHODS],
+            'data': [payment_methods.get(value, 0) for value, _ in Payment.METHODS],
+        }
+
+        unit_collections = Unit.objects.annotate(
+            collected=Sum('payment__amount')
+        ).order_by('unit_number')
+        context['unit_collection_chart'] = {
+            'labels': [unit.unit_number for unit in unit_collections],
+            'data': [float(unit.collected or 0) for unit in unit_collections],
+        }
         
         return context
 
@@ -364,6 +382,12 @@ class PaymentCreateView(LoginRequiredMixin, CreateView):
         # Limit unit dropdown to user's units
         user_units = Unit.objects.filter(resident=self.request.user)
         form.fields['unit'].queryset = user_units
+        
+        # Populate maintenance and extra_charge dropdowns with pending charges
+        form.fields['maintenance'].queryset = MaintenanceCharge.objects.filter(
+            unit__in=user_units, status='pending')
+        form.fields['extra_charge'].queryset = ExtraCharge.objects.filter(
+            unit__in=user_units, status='pending')
         return form
     
     def get_context_data(self, **kwargs):

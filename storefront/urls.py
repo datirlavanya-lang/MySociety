@@ -16,7 +16,6 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path,include
-import debug_toolbar
 from django.contrib.auth import views as auth_views
 
 urlpatterns = [
@@ -24,9 +23,10 @@ urlpatterns = [
     path('login/', auth_views.LoginView.as_view(template_name='society/login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('',include('society.urls')),
-    path('a/',include('todolist.urls')),
-    path('b/',include('todolist.urls')),
+    path('todo/',include('TaskMaster.urls')),
+    path('a/',include('TaskMaster.urls')),
+    path('b/',include('TaskMaster.urls')),
     path("one/",include('playground.urls')),
     path("two/",include('playground.urls')),
-    path('__debug__/',include(debug_toolbar.urls))
+    path('quiz/', include('QuizApp.urls')),
 ]

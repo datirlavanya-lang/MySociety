@@ -1,6 +1,6 @@
 {% extends 'society/base.html' %}
 
-{% block title %}Society Management System - Welcome{% endblock %}
+{% block title %}MySociety - Welcome{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -250,7 +250,7 @@
     <div class="container position-relative">
         <div class="row align-items-center">
             <div class="col-lg-8 mx-auto text-center">
-                <h1 class="display-3 fw-bold mb-4">🏢 Society Management System</h1>
+                <h1 class="display-3 fw-bold mb-4">🏢 MySociety</h1>
                 <p class="subtitle lead">The Complete Digital Solution for Modern Residential Communities. Streamline operations, enhance transparency, and build stronger communities.</p>
                 {% if user.is_authenticated %}
                     {% if new_user %}
@@ -259,7 +259,10 @@
                                 <h4 class="alert-heading">🎉 Welcome {{ user.first_name }}!</h4>
                                 <p class="mb-0">{{ message }}</p>
                             </div>
-                            <a href="{% url 'logout' %}" class="btn btn-outline-light btn-lg px-4 mt-3">🚪 Logout</a>
+                            <form method="post" action="{% url 'logout' %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-light btn-lg px-4 mt-3">🚪 Logout</button>
+                            </form>
                         </div>
                     {% else %}
                         <div class="mt-4">
@@ -268,7 +271,10 @@
                             {% else %}
                                 <a href="{% url 'resident-dashboard' %}" class="btn btn-light btn-lg me-3 px-4">🏠 My Dashboard</a>
                             {% endif %}
-                            <a href="{% url 'logout' %}" class="btn btn-outline-light btn-lg px-4">🚪 Logout</a>
+                            <form method="post" action="{% url 'logout' %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-light btn-lg px-4">🚪 Logout</button>
+                            </form>
                         </div>
                     {% endif %}
                 {% else %}
@@ -322,7 +328,7 @@
     <div class="row mb-5">
         <div class="col-12 text-center mb-5">
             <h2 class="display-5 fw-bold">🌟 Why Choose Our Platform?</h2>
-            <p class="lead text-muted">Comprehensive features designed for modern society management</p>
+            <p class="lead text-muted">Comprehensive features designed for modern MySociety</p>
         </div>
     </div>
 
@@ -401,7 +407,7 @@
             <div class="feature-card">
                 <div class="feature-icon">📱</div>
                 <h4>Mobile Ready</h4>
-                <p>Access your society management system from anywhere with our responsive mobile-first design.</p>
+                <p>Access your MySociety from anywhere with our responsive mobile-first design.</p>
                 <ul class="feature-list">
                     <li>Mobile-optimized interface</li>
                     <li>Push notifications</li>
@@ -417,7 +423,7 @@
     <div class="cta-section">
         <div class="container position-relative">
             <h3 class="display-5 fw-bold mb-4">🚀 Ready to Transform Your Society?</h3>
-            <p class="lead mb-4">Streamline your society management with our comprehensive platform. Start today and see the difference.</p>
+            <p class="lead mb-4">Streamline your MySociety with our comprehensive platform. Start today and see the difference.</p>
             <div class="d-flex justify-content-center gap-3 flex-wrap">
                 <a href="{% url 'login' %}" class="btn btn-light btn-lg px-5">🔐 Get Started</a>
                 <a href="#features" class="btn btn-outline-light btn-lg px-5">📋 Learn More</a>
@@ -431,7 +437,7 @@
     <div class="row">
         <div class="col-12 text-center mb-5">
             <h2 class="display-5 fw-bold">💬 What You Can Do</h2>
-            <p class="lead text-muted">Practical features for everyday society management</p>
+            <p class="lead text-muted">Practical features for everyday MySociety</p>
         </div>
     </div>
     

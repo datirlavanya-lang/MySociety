@@ -1,6 +1,6 @@
 {% extends 'society/base.html' %}
 
-{% block title %}Admin Dashboard - Society Management{% endblock %}
+{% block title %}Admin Dashboard - MySociety{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -19,75 +19,33 @@
     margin-bottom: 20px;
 }
 
-.bar-chart {
-    display: flex;
-    align-items: flex-end;
-    height: 200px;
-    gap: 10px;
-    padding: 10px 0;
+.stats-box-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    border-radius: 12px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.bar {
-    flex: 1;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border-radius: 8px 8px 0 0;
+.stats-box-link:hover {
+    color: inherit;
+    text-decoration: none;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.stats-box-link:focus-visible {
+    outline: 3px solid #1a1a2e;
+    outline-offset: 3px;
+}
+
+#overdue-payments {
+    scroll-margin-top: 100px;
+}
+
+.interactive-chart {
+    height: 260px;
     position: relative;
-    transition: all 0.3s ease;
-    min-height: 20px;
-}
-
-.bar:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-}
-
-.bar-label {
-    position: absolute;
-    bottom: -25px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 0.75rem;
-    color: #666;
-    white-space: nowrap;
-}
-
-.bar-value {
-    position: absolute;
-    top: -25px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: #1a1a2e;
-}
-
-.pie-chart {
-    width: 200px;
-    height: 200px;
-    border-radius: 50%;
-    margin: 0 auto;
-    position: relative;
-}
-
-.pie-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 15px;
-    margin-top: 20px;
-    justify-content: center;
-}
-
-.legend-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.9rem;
-}
-
-.legend-color {
-    width: 16px;
-    height: 16px;
-    border-radius: 4px;
 }
 
 .trend-line {
@@ -117,22 +75,28 @@
 
 <div class="row mb-4">
     <div class="col-md-4">
-        <div class="stats-box" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-            <h4>{{ total_units }}</h4>
-            <p>Total Units</p>
-        </div>
+        <a href="{% url 'admin-units' %}" class="stats-box-link" aria-label="View all units">
+            <div class="stats-box" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <h4>{{ total_units }}</h4>
+                <p>Total Units</p>
+            </div>
+        </a>
     </div>
     <div class="col-md-4">
-        <div class="stats-box" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
-            <h4>₹{{ total_pending_dues }}</h4>
-            <p>Total Pending Dues</p>
-        </div>
+        <a href="#overdue-payments" class="stats-box-link" aria-label="Go to units with overdue payments">
+            <div class="stats-box" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <h4>₹{{ total_pending_dues }}</h4>
+                <p>Total Pending Dues</p>
+            </div>
+        </a>
     </div>
     <div class="col-md-4">
-        <div class="stats-box" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
-            <h4>₹{{ total_collected }}</h4>
-            <p>Total Collected</p>
-        </div>
+        <a href="{% url 'payment-list' %}" class="stats-box-link" aria-label="View all payments">
+            <div class="stats-box" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <h4>₹{{ total_collected }}</h4>
+                <p>Total Collected</p>
+            </div>
+        </a>
     </div>
 </div>
 
@@ -160,24 +124,8 @@
     <div class="col-md-6">
         <div class="chart-container">
             <h5 class="chart-title">🥧 Payment Methods Distribution</h5>
-            <div class="pie-chart" style="background: conic-gradient(#667eea 0% 40%, #f093fb 40% 70%, #4facfe 70% 90%, #27ae60 90% 100%);"></div>
-            <div class="pie-legend">
-                <div class="legend-item">
-                    <div class="legend-color" style="background: #667eea;"></div>
-                    <span>UPI (40%)</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-color" style="background: #f093fb;"></div>
-                    <span>Transfer (30%)</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-color" style="background: #4facfe;"></div>
-                    <span>Cash (20%)</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-color" style="background: #27ae60;"></div>
-                    <span>Check (10%)</span>
-                </div>
+            <div class="interactive-chart">
+                <canvas id="payment-method-chart" role="img" aria-label="Payments by method"></canvas>
             </div>
         </div>
     </div>
@@ -187,50 +135,19 @@
     <div class="col-md-12">
         <div class="chart-container">
             <h5 class="chart-title">📈 Unit-wise Collection Status</h5>
-            <div class="bar-chart">
-                <div class="bar" style="height: 30%;">
-                    <div class="bar-value">₹2,000</div>
-                    <div class="bar-label">Unit 1</div>
-                </div>
-                <div class="bar" style="height: 40%;">
-                    <div class="bar-value">₹7,000</div>
-                    <div class="bar-label">Unit 2</div>
-                </div>
-                <div class="bar" style="height: 50%;">
-                    <div class="bar-value">₹12,000</div>
-                    <div class="bar-label">Unit 3</div>
-                </div>
-                <div class="bar" style="height: 60%;">
-                    <div class="bar-value">₹17,000</div>
-                    <div class="bar-label">Unit 4</div>
-                </div>
-                <div class="bar" style="height: 70%;">
-                    <div class="bar-value">₹22,000</div>
-                    <div class="bar-label">Unit 5</div>
-                </div>
-                <div class="bar" style="height: 80%;">
-                    <div class="bar-value">₹27,000</div>
-                    <div class="bar-label">Unit 6</div>
-                </div>
-                <div class="bar" style="height: 90%;">
-                    <div class="bar-value">₹32,000</div>
-                    <div class="bar-label">Unit 7</div>
-                </div>
-                <div class="bar" style="height: 100%;">
-                    <div class="bar-value">₹37,000</div>
-                    <div class="bar-label">Unit 8</div>
-                </div>
+            <div class="interactive-chart">
+                <canvas id="unit-collection-chart" role="img" aria-label="Collections by unit"></canvas>
             </div>
         </div>
     </div>
 </div>
 
-{% if overdue_units %}
-    <div class="card border-danger mb-4">
-        <div class="card-header bg-danger text-white">
-            ⚠️ Units with Overdue Payments
-        </div>
-        <div class="card-body">
+<div class="card border-danger mb-4" id="overdue-payments">
+    <div class="card-header bg-danger text-white">
+        ⚠️ Units with Overdue Payments
+    </div>
+    <div class="card-body">
+        {% if overdue_units %}
             <table class="table table-hover table-sm">
                 <thead class="table-light">
                     <tr>
@@ -251,9 +168,11 @@
                     {% endfor %}
                 </tbody>
             </table>
-        </div>
+        {% else %}
+            <p class="mb-0 text-muted">No units with overdue payments.</p>
+        {% endif %}
     </div>
-{% endif %}
+</div>
 
 <div class="row">
     <div class="col-md-6">
@@ -298,4 +217,79 @@
     </div>
 </div>
 
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{{ payment_method_chart|json_script:"payment-method-chart-data" }}
+{{ unit_collection_chart|json_script:"unit-collection-chart-data" }}
+<script>
+    const paymentMethodData = JSON.parse(document.getElementById('payment-method-chart-data').textContent);
+    const unitCollectionData = JSON.parse(document.getElementById('unit-collection-chart-data').textContent);
+
+    new Chart(document.getElementById('payment-method-chart'), {
+        type: 'pie',
+        data: {
+            labels: paymentMethodData.labels,
+            datasets: [{
+                data: paymentMethodData.data,
+                backgroundColor: ['#667eea', '#f093fb', '#4facfe', '#27ae60'],
+                hoverOffset: 12
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                    callbacks: {
+                        label: function (context) {
+                            return context.label + ': ' + context.parsed + ' payment(s)';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('unit-collection-chart'), {
+        type: 'bar',
+        data: {
+            labels: unitCollectionData.labels,
+            datasets: [{
+                label: 'Collected (₹)',
+                data: unitCollectionData.data,
+                backgroundColor: '#667eea',
+                hoverBackgroundColor: '#4f46e5',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { intersect: false, mode: 'index' },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function (value) {
+                            return '₹' + value.toLocaleString();
+                        }
+                    }
+                }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function (context) {
+                            return '₹' + context.parsed.y.toLocaleString();
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
 {% endblock %}

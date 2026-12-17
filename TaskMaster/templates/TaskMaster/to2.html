@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskMaster - Edit</title>
+    <style>
+        :root { --bg:#0f172a; --surface:#1e293b; --text:#f1f5f9; --muted:#94a3b8; --accent:#14b8a6; --accent-hover:#0d9488; --border:#334155; }
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); min-height:100vh; line-height:1.5; }
+        .container { max-width:620px; margin:0 auto; padding:3rem 1.25rem; }
+        h1 { font-size:1.6rem; font-weight:700; margin-bottom:1.5rem; letter-spacing:-0.02em; }
+        form.edit { display:flex; flex-direction:column; gap:1.1rem; background:var(--surface); padding:1.75rem; border:1px solid var(--border); border-radius:16px; }
+        label { font-weight:600; display:block; margin-bottom:.4rem; font-size:.9rem; }
+        input[type=text], textarea, input[type=date], select { width:100%; padding:.7rem .9rem; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:10px; font:inherit; outline:none; color-scheme: dark; }
+        input:focus, textarea:focus, select:focus { border-color:var(--accent); }
+        .check { display:flex; align-items:center; gap:.55rem; }
+        .check input { width:18px; height:18px; accent-color:var(--accent); }
+        .buttons { display:flex; gap:.75rem; align-items:center; margin-top:.25rem; }
+        button { font:inherit; font-weight:600; cursor:pointer; border:none; border-radius:10px; padding:.65rem 1.2rem; background:var(--accent); color:#042f2e; transition:background .15s; }
+        button:hover { background:var(--accent-hover); }
+        a.cancel { color:var(--muted); text-decoration:none; padding:.65rem 1.1rem; }
+        a.cancel:hover { color:var(--text); }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <h1>TaskMaster - Edit</h1>
+        <form class="edit" method="post" action="{% url 'task_edit' task.pk %}">
+            {% csrf_token %}
+            <div>
+                <label for="{{ form.title.id_for_label }}">Title</label>
+                {{ form.title }}
+            </div>
+            <div>
+                <label for="{{ form.note.id_for_label }}">Note</label>
+                {{ form.note }}
+            </div>
+            <div>
+                <label for="{{ form.due_date.id_for_label }}">Due Date</label>
+                {{ form.due_date }}
+            </div>
+            <div>
+                <label for="{{ form.priority.id_for_label }}">Priority</label>
+                {{ form.priority }}
+            </div>
+            <div class="check">
+                {{ form.completed }}
+                <label for="{{ form.completed.id_for_label }}">Completed</label>
+            </div>
+            <div class="buttons">
+                <button type="submit">Save changes</button>
+                <a class="cancel" href="{% url 'task_list' %}">Cancel</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>
