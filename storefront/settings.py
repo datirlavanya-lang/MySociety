@@ -45,9 +45,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'playground',
-    'TaskMaster',
+    'todolist',
     'notes',
-    'QuizApp',
     'society',
 ]
 

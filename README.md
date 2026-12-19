@@ -1,5 +1,4 @@
-<<<<<<< HEAD
-# 🏢 Society Management System
+# 🏢 MySociety
 
 A comprehensive, full-stack web application for managing residential societies, built with Django. This system streamlines financial operations, resident management, duty assignments, and community communication.
 
@@ -51,8 +50,8 @@ A comprehensive, full-stack web application for managing residential societies, 
 
 1. **Clone the repository**
 ```bash
-git clone https://github.com/yourusername/society-management-system.git
-cd society-management-system
+git clone https://github.com/yourusername/MySociety.git
+cd MySociety
 ```
 
 2. **Create a virtual environment**
@@ -218,10 +217,10 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ## 👨‍💻 Author
 
-**Your Name**
-- Portfolio: [your-portfolio.com]
-- LinkedIn: [your-linkedin-profile]
-- GitHub: [your-github-username]
+**Lavanya Datir**
+- Portfolio: Coming Soon
+- LinkedIn: https://www.linkedin.com/in/lavanya-datir-371742353
+- GitHub: https://github.com/datirlavanya-lang
 
 ## 🎓 Learning Outcomes
 
@@ -254,9 +253,3 @@ For support, email support@societymanagement.com or open an issue in the reposit
 ---
 
 **Built with ❤️ using Django and Bootstrap**
-=======
-# L.A.-Datir
-First Git Repository
-<br>
-Author - Lavanya Datir
->>>>>>> 25b2026ca0ee29881a38db024fcce0f52612f3c9
